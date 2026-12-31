@@ -13,8 +13,8 @@ export const UnitToggle = ({ value, onChange }: { value: Unit; onChange: (u: Uni
   <Segment label="공간 크기 단위" value={value} options={[['mm', 'mm'], ['m', 'm']]} onChange={onChange} />
 );
 
-export function SpaceInputs({ form, unit, errors, onPatch }: {
-  form: SpaceForm; unit: Unit; errors: Errors; onPatch: Patch<SpaceForm>;
+export function SpaceInputs({ form, unit, errors, photoGuide, onPatch }: {
+  form: SpaceForm; unit: Unit; errors: Errors; photoGuide: boolean; onPatch: Patch<SpaceForm>;
 }) {
   const patchOpening = (id: string, patch: Partial<OpeningForm>) =>
     onPatch({ openings: form.openings.map((o) => (o.id === id ? { ...o, ...patch } : o)) });
@@ -24,6 +24,7 @@ export function SpaceInputs({ form, unit, errors, onPatch }: {
         <Field label="공간 가로" suffix={unit} value={form.width} error={errors.width} onChange={(width) => onPatch({ width })} />
         <Field label="공간 세로" suffix={unit} value={form.height} error={errors.height} onChange={(height) => onPatch({ height })} />
       </div>
+      <PhotoMeasure form={form} unit={unit} guideOpen={photoGuide} onApply={(openings) => onPatch({ openings })} />
       {form.openings.map((o, i) => {
         const field = (key: 'width' | 'height' | 'x' | 'y', label: string, placeholder?: string) => (
           <Field label={label} suffix="mm" value={o[key]} placeholder={placeholder}
@@ -49,10 +50,10 @@ export function SpaceInputs({ form, unit, errors, onPatch }: {
       {errors.openings && <p className={ui.error} role="alert">{errors.openings}</p>}
       <div className={ui.stack}>
         <button type="button" className={ui.button} onClick={() => onPatch({ openings: [...form.openings, newOpening()] })}>
-          문·창 추가
+          문·창 직접 추가
         </button>
       </div>
-      <PhotoMeasure form={form} unit={unit} onApply={(openings) => onPatch({ openings })} />
+
     </>
   );
 }

@@ -167,7 +167,7 @@ export function B2B({ form, onChange, coefForm, onCoef, coef, coefErrors }: Prop
                     <PatternInput value={s.pattern} onChange={(pattern) => patchSurface(s.id, { pattern })} />
                   </div>
                   <div className={ui.stack}>
-                    <SpaceInputs form={s} unit={unit} errors={spaces[i].errors} onPatch={(p) => patchSurface(s.id, p)} />
+                    <SpaceInputs form={s} unit={unit} errors={spaces[i].errors} photoGuide={i === 0} onPatch={(p) => patchSurface(s.id, p)} />
                   </div>
                   {r && (
                     <div className={css.result}>

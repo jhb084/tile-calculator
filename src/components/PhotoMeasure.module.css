@@ -1,7 +1,14 @@
-.pick { display: inline-flex; align-items: center; }
+.pick { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; font-size: 1.05rem; }
+.pick:hover { background: #0b4553; }
+.file:focus-visible + .pick { outline: 3px solid #e0935f; outline-offset: 2px; }
 .pick[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
 .file { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .panel { display: grid; gap: 10px; border: 1px solid var(--accent); border-radius: 8px; padding: 12px; }
+.guide { border-top: 1px solid var(--line); padding-top: 6px; font-size: 0.88rem; }
+.guide summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.guide h3 { font-size: 0.9rem; margin: 8px 0 4px; }
+.guide ol, .guide ul { margin: 0; padding-left: 20px; }
+.guide li + li { margin-top: 4px; }
 .title { font-weight: 700; }
 .stage { position: relative; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .stage img { display: block; width: 100%; height: auto; border-radius: 4px; }
