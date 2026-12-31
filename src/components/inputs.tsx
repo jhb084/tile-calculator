@@ -4,6 +4,7 @@ import type { CoefForm, Errors, MoneyForm, OpeningForm, SpaceForm, TileForm, Uni
 import type { Pattern } from '../lib/calc';
 import { PATTERN_LABEL } from '../lib/format';
 import { Field, Segment, Select } from './fields';
+import { PhotoMeasure } from './PhotoMeasure';
 import ui from './ui.module.css';
 
 type Patch<T> = (patch: Partial<T>) => void;
@@ -51,6 +52,7 @@ export function SpaceInputs({ form, unit, errors, onPatch }: {
           문·창 추가
         </button>
       </div>
+      <PhotoMeasure form={form} unit={unit} onApply={(openings) => onPatch({ openings })} />
     </>
   );
 }

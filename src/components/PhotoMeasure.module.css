@@ -1,0 +1,26 @@
+.pick { display: inline-flex; align-items: center; }
+.pick[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.panel { display: grid; gap: 10px; border: 1px solid var(--accent); border-radius: 8px; padding: 12px; }
+.title { font-weight: 700; }
+.stage { position: relative; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.stage img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.stage svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wallLine, .openingLine { fill: none; stroke-width: 2px; vector-effect: non-scaling-stroke; paint-order: stroke; }
+.wallLine { stroke: #17a2b8; }
+.openingLine { stroke: #ff7a1a; fill: rgb(255 122 26 / 18%); }
+.handle { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; }
+.handle::before { content: ''; position: absolute; inset: 12px; border: 3px solid; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff, inset 0 0 0 1.5px #fff; }
+.handle:active { cursor: grabbing; }
+.wall { color: #0f7f92; }
+.opening { color: #e05a00; }
+.selected::before { background: rgb(255 235 59 / 70%); }
+.nudge { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.86rem; }
+.nudge span { flex: 1 1 100%; }
+.nudge button { flex: 1 1 0; max-width: 90px; min-height: 44px; touch-action: manipulation; }
+.lens { position: absolute; z-index: 2; border: 3px solid #fff; border-radius: 50%; background-color: #222; background-origin: border-box; background-repeat: no-repeat; box-shadow: 0 2px 10px rgb(0 0 0 / 45%); pointer-events: none; }
+.lens::before, .lens::after { content: ''; position: absolute; background: #ff2d2d; }
+.lens::before { left: calc(50% - 0.5px); top: 0; width: 1px; height: 100%; }
+.lens::after { top: calc(50% - 0.5px); left: 0; height: 1px; width: 100%; }
+.list { list-style: none; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }

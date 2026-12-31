@@ -178,6 +178,66 @@ export function herringbonePreview(
   return { ...area, cells };
 }
 
+/* ---------- 사진에서 문·창 치수 구하기 ---------- */
+
+export interface Point { x: number; y: number }
+/** 사진 속 벽 모서리(픽셀): 왼쪽 위, 오른쪽 위, 오른쪽 아래, 왼쪽 아래 */
+export type Quad = [Point, Point, Point, Point];
+/** 벽 안의 사각형. 왼쪽 아래가 (0,0), 오른쪽 위가 (1,1)인 비율이며 두 모서리의 순서는 상관없다. */
+export interface WallBox { x0: number; y0: number; x1: number; y1: number }
+
+/** 네 모서리가 정해진 순서의 볼록한 사각형인지 확인한다. */
+export function isValidQuad(quad: Quad): boolean {
+  return quad.every((p, i) => {
+    const q = quad[(i + 1) % 4];
+    const r = quad[(i + 2) % 4];
+    return (q.x - p.x) * (r.y - q.y) - (q.y - p.y) * (r.x - q.x) > 1;
+  });
+}
+
+/** 비스듬히 찍힌 평면 벽과 사진 사이의 원근 변환 */
+export function wallProjection(quad: Quad) {
+  const [p3, p2, p1, p0] = quad; // 왼쪽 아래부터 반시계 방향
+  const dx1 = p1.x - p2.x, dx2 = p3.x - p2.x, sx = p0.x - p1.x + p2.x - p3.x;
+  const dy1 = p1.y - p2.y, dy2 = p3.y - p2.y, sy = p0.y - p1.y + p2.y - p3.y;
+  const det = dx1 * dy2 - dx2 * dy1;
+  const g = (sx * dy2 - dx2 * sy) / det;
+  const h = (dx1 * sy - sx * dy1) / det;
+  const a = p1.x - p0.x + g * p1.x, b = p3.x - p0.x + h * p3.x, c = p0.x;
+  const d = p1.y - p0.y + g * p1.y, e = p3.y - p0.y + h * p3.y, f = p0.y;
+  return {
+    toPhoto({ x, y }: Point): Point {
+      const w = g * x + h * y + 1;
+      return { x: (a * x + b * y + c) / w, y: (d * x + e * y + f) / w };
+    },
+    /** 벽 평면의 지평선 너머를 가리키면 null */
+    toWall({ x, y }: Point): Point | null {
+      const u = (e - f * h) * x + (c * h - b) * y + (b * f - c * e);
+      const v = (f * g - d) * x + (a - c * g) * y + (c * d - a * f);
+      const w = (d * h - e * g) * x + (b * g - a * h) * y + (a * e - b * d);
+      return w * (a * e - b * d) > 0 ? { x: u / w, y: v / w } : null;
+    },
+  };
+}
+
+const EDGE_SNAP_MM = 20; // 벽 끝에서 이보다 가까우면 끝에 붙은 것으로 본다
+
+/** 벽 비율로 된 사각형을 개구부 치수(mm, 정수)로 바꾼다. */
+export function boxToOpening(box: WallBox, wall: { width: number; height: number }): Required<Opening> {
+  const side = (p: number, q: number, length: number) => {
+    const snap = (v: number) => {
+      const mm = Math.min(Math.max(v, 0), 1) * length;
+      if (mm <= EDGE_SNAP_MM) return 0;
+      return length - mm <= EDGE_SNAP_MM ? Math.floor(length) : Math.round(mm);
+    };
+    const [from, to] = [snap(Math.min(p, q)), snap(Math.max(p, q))];
+    return { from, size: to - from };
+  };
+  const h = side(box.x0, box.x1, wall.width);
+  const v = side(box.y0, box.y1, wall.height);
+  return { width: h.size, height: v.size, x: h.from, y: v.from };
+}
+
 /* ---------- 수량 ---------- */
 
 export function adhesiveRate(tile: Pick<Tile, 'a' | 'b'>, coef: Coefficients = DEFAULTS): number {

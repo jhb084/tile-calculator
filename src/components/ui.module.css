@@ -22,7 +22,7 @@
 .segment button[aria-pressed='true'] { background: var(--accent); color: #fff; font-weight: 600; }
 .segment button:focus-visible { outline-offset: -4px; }
 
-.button { min-height: 40px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 7px; background: #fff; color: var(--accent); font-weight: 600; cursor: pointer; }
+.button { min-height: 40px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 7px; background: #fff; color: var(--accent); font-weight: 600; white-space: nowrap; flex-shrink: 0; cursor: pointer; }
 .button:hover { background: var(--accent-soft); }
 .button:disabled { opacity: 0.45; cursor: not-allowed; }
 .primary { background: var(--accent); color: #fff; }

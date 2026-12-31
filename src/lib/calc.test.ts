@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { allocate, DEFAULTS, estimate, herringbonePreview, layoutTiles, packCount, previewCells, quote } from './calc';
-import type { Opening, Pattern, QuoteInput } from './calc';
+import { allocate, boxToOpening, DEFAULTS, estimate, herringbonePreview, isValidQuad, layoutTiles, packCount, previewCells, quote, wallProjection } from './calc';
+import type { Opening, Pattern, Point, Quad, QuoteInput } from './calc';
 // @ts-expect-error 타입 선언이 없는 기준 구현
 import { estimate as refEstimate, layoutTiles as refLayout } from '../../reference/calc.mjs';
 
@@ -183,5 +183,44 @@ describe('미리보기', () => {
         }
       }
     }
+  });
+});
+
+describe('사진에서 문·창 치수 구하기', () => {
+  // 3000x2400 벽을 왼쪽으로 30도 비스듬히, 5m 앞에서 찍은 핀홀 카메라
+  const wall = { width: 3000, height: 2400 };
+  const shoot = (x: number, y: number): Point => {
+    const t = Math.PI / 6;
+    const dx = x - 1500;
+    const depth = 5000 + dx * Math.sin(t);
+    return { x: 2000 + (3000 * dx * Math.cos(t)) / depth, y: 1500 - (3000 * (y - 1300)) / depth };
+  };
+  const quad: Quad = [shoot(0, 2400), shoot(3000, 2400), shoot(3000, 0), shoot(0, 0)];
+
+  test('비스듬한 사진에서도 실제 치수가 나온다', () => {
+    const view = wallProjection(quad);
+    const p = view.toWall(shoot(700, 2100))!;
+    const q = view.toWall(shoot(1600, 0))!;
+    expect(boxToOpening({ x0: p.x, y0: q.y, x1: q.x, y1: p.y }, wall)).toEqual({ width: 900, height: 2100, x: 700, y: 0 });
+    const back = view.toPhoto(p);
+    expect(back.x).toBeCloseTo(shoot(700, 2100).x, 6);
+    expect(back.y).toBeCloseTo(shoot(700, 2100).y, 6);
+  });
+
+  test('지평선 너머는 계산하지 않는다', () => {
+    expect(wallProjection(quad).toWall({ x: 7000, y: 1500 })).not.toBeNull();
+    expect(wallProjection(quad).toWall({ x: 7400, y: 1500 })).toBeNull(); // 오른쪽 소실점은 x≈7196
+  });
+
+  test('엇갈린 모서리를 가려낸다', () => {
+    expect(isValidQuad(quad)).toBe(true);
+    expect(isValidQuad([quad[1], quad[0], quad[2], quad[3]])).toBe(false);
+    expect(isValidQuad([quad[2], quad[3], quad[0], quad[1]])).toBe(true);
+    expect(isValidQuad([quad[0], quad[0], quad[2], quad[3]])).toBe(false);
+  });
+
+  test('벽 끝 20mm 이내는 끝에 붙이고, 벽 밖으로 나가지 않는다', () => {
+    expect(boxToOpening({ x0: 0.5, y0: 0.007, x1: 1.2, y1: 0.5 }, wall)).toEqual({ width: 1500, height: 1200, x: 1500, y: 0 });
+    expect(boxToOpening({ x0: 0.8, y0: 0.9, x1: 0.2, y1: 0.3 }, wall)).toEqual({ width: 1800, height: 1440, x: 600, y: 720 });
   });
 });
