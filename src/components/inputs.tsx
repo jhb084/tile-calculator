@@ -102,7 +102,7 @@ export function MoneyInputs({ form, errors, onPatch, discount }: {
         <Field label="할인율" suffix="%" value={form.discount} error={errors.discount} onChange={(v) => onPatch({ discount: v })} />
       )}
       <Select label="입력 단가의 VAT" value={form.vatIncluded ? 'in' : 'ex'}
-        options={[['ex', '별도 (VAT 가산)'], ['in', '포함']]} onChange={(v) => onPatch({ vatIncluded: v === 'in' })} />
+        options={[['ex', '별도'], ['in', '포함']]} onChange={(v) => onPatch({ vatIncluded: v === 'in' })} />
     </div>
   );
 }
