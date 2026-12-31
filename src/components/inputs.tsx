@@ -1,4 +1,4 @@
-// B2C와 B2B가 함께 쓰는 입력 묶음
+// 견적 화면의 입력 묶음
 import { defaultCoef, newOpening, PRESETS } from '../lib/form';
 import type { CoefForm, Errors, MoneyForm, OpeningForm, SpaceForm, TileForm, Unit } from '../lib/form';
 import type { Pattern } from '../lib/calc';
@@ -121,7 +121,7 @@ const COEF_FIELDS: [keyof CoefForm, string, string][] = [
 export function CoefInputs({ form, errors, onChange }: { form: CoefForm; errors: Errors; onChange: (c: CoefForm) => void }) {
   return (
     <>
-      <p className={ui.hint}>소요량은 흙손 톱니, 바탕면, 제품에 따라 달라집니다. 이 값은 B2C와 B2B에 함께 적용됩니다.</p>
+      <p className={ui.hint}>소요량은 흙손 톱니, 바탕면, 제품에 따라 달라집니다.</p>
       <div className={`${ui.grid} ${ui.stack}`}>
         {COEF_FIELDS.map(([key, label, suffix]) => (
           <Field key={key} label={label} suffix={suffix} value={form[key]} error={errors[key]}

@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { quote } from '../lib/calc';
 import type { Coefficients } from '../lib/calc';
-import { download } from '../lib/browser';
-import { fileName, fromJson, toCsv, toJson } from '../lib/export';
+import { copyText, download } from '../lib/browser';
+import { fileName, fromJson, toCsv, toJson, toText } from '../lib/export';
 import type { QuoteDoc } from '../lib/export';
 import { convertSpace, newId, newItem, newSurface, parseInfo, parseMoney, parseSpace, parseTile } from '../lib/form';
 import type { B2BForm, CoefForm, Errors, InfoForm, ItemForm, SurfaceForm } from '../lib/form';
@@ -13,7 +13,6 @@ import { Preview } from './Preview';
 import { QuoteSheet } from './QuoteSheet';
 import ui from './ui.module.css';
 import css from './B2B.module.css';
-import rowCss from './B2C.module.css';
 
 interface Props {
   form: B2BForm;
@@ -73,6 +72,11 @@ export function B2B({ form, onChange, coefForm, onCoef, coef, coefErrors }: Prop
     } catch (e) {
       setMessage(e instanceof Error ? e.message : '파일을 읽지 못했습니다.');
     }
+  };
+
+  const copy = async () => {
+    if (!doc) return;
+    setMessage((await copyText(toText(doc))) ? '결과를 복사했습니다.' : '복사하지 못했습니다. 브라우저의 클립보드 권한을 확인해 주세요.');
   };
 
   const itemOptions = items.map((i, n): [string, string] => [i.id, i.name.trim() || `타일 ${n + 1}`]);
@@ -201,9 +205,9 @@ export function B2B({ form, onChange, coefForm, onCoef, coef, coefErrors }: Prop
           <section className={ui.card} aria-label="견적 합계">
             {q ? (
               <>
-                <p className={rowCss.caption}>합계 (VAT 포함, 추정치)</p>
+                <p className={css.caption}>합계 (VAT 포함, 추정치)</p>
                 <p className={css.total} aria-live="polite">{won(q.total)}</p>
-                <dl className={rowCss.rows}>
+                <dl className={css.rows}>
                   <div><dt>타일</dt><dd>{int(q.boxes)}박스</dd></div>
                   <div><dt>압착시멘트</dt><dd>{int(q.adhesiveBags)}포</dd></div>
                   <div><dt>줄눈제</dt><dd>{int(q.groutBags)}포</dd></div>
@@ -219,6 +223,7 @@ export function B2B({ form, onChange, coefForm, onCoef, coef, coefErrors }: Prop
             {q && !doc && <p className={`${ui.warning} ${ui.stack}`} role="status">견적일과 유효기간을 확인하면 견적서를 인쇄할 수 있습니다.</p>}
             <div className={`${ui.actions} ${ui.stack}`}>
               <button type="button" className={`${ui.button} ${ui.primary}`} disabled={!doc} onClick={() => window.print()}>견적서 인쇄 / PDF 저장</button>
+              <button type="button" className={ui.button} disabled={!doc} onClick={copy}>결과 복사</button>
               <button type="button" className={ui.button} disabled={!doc}
                 onClick={() => doc && download(fileName(info, 'csv'), toCsv(doc), 'text/csv;charset=utf-8')}>엑셀용 파일 저장(CSV)</button>
               <button type="button" className={ui.button}
@@ -235,6 +240,9 @@ export function B2B({ form, onChange, coefForm, onCoef, coef, coefErrors }: Prop
           </section>
           <section className={ui.card}><Notes /></section>
         </div>
+      </div>
+      <div className={css.bar} aria-hidden="true">
+        {q ? <><span>{int(q.boxes)}박스</span><span>총 {won(q.total)}</span></> : <span>입력값을 확인해 주세요</span>}
       </div>
       <QuoteSheet doc={doc} />
     </>

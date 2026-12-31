@@ -23,9 +23,8 @@ export interface InfoForm {
   client: string; site: string; date: string; validDays: string;
   company: string; bizNo: string; owner: string; phone: string; address: string;
 }
-export interface B2CForm { unit: Unit; space: SpaceForm; tile: TileForm; money: MoneyForm }
 export interface B2BForm { unit: Unit; info: InfoForm; items: ItemForm[]; surfaces: SurfaceForm[]; money: MoneyForm }
-export interface AppState { mode: 'b2c' | 'b2b'; coef: CoefForm; b2c: B2CForm; b2b: B2BForm }
+export interface AppState { coef: CoefForm; b2b: B2BForm }
 
 export const PRESETS = ['100x100', '75x150', '200x200', '250x400', '300x300', '300x600', '600x600', '600x1200'];
 
@@ -88,9 +87,7 @@ function defaultB2B(): B2BForm {
 }
 
 export const defaultState = (): AppState => ({
-  mode: 'b2c',
   coef: defaultCoef(),
-  b2c: { unit: 'mm', space: defaultSpace(), tile: defaultTile(), money: defaultMoney() },
   b2b: defaultB2B(),
 });
 
@@ -300,17 +297,5 @@ export const toCoef = (raw: unknown): CoefForm => merge(defaultCoef(), raw);
 
 export function toState(raw: unknown): AppState {
   const src = obj(raw);
-  const base = defaultState();
-  const b2c = obj(src.b2c);
-  return {
-    mode: src.mode === 'b2b' ? 'b2b' : 'b2c',
-    coef: toCoef(src.coef),
-    b2c: {
-      unit: toUnit(b2c.unit),
-      space: toSpace(base.b2c.space, b2c.space),
-      tile: merge(base.b2c.tile, b2c.tile),
-      money: merge(base.b2c.money, b2c.money),
-    },
-    b2b: src.b2b ? toB2B(src.b2b) : base.b2b,
-  };
+  return { coef: toCoef(src.coef), b2b: toB2B(src.b2b) };
 }

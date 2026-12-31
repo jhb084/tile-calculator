@@ -8,9 +8,19 @@
 .result strong { margin-left: auto; }
 .preview { max-width: 420px; }
 .total { font-size: 2.1rem; line-height: 1.2; font-weight: 800; color: var(--accent); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.caption { font-weight: 600; margin-bottom: 6px; }
+.rows { margin-top: 14px; }
+.rows > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.rows dt { color: var(--muted); }
+.rows dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.bar { display: none; }
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); padding-bottom: 14px; }
   .side { position: static; }
+  .bar {
+    position: sticky; bottom: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px;
+    margin: 0 -12px; padding: 12px; background: var(--ink); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
 }
-@media print { .layout { display: none; } }
+@media print { .layout, .bar { display: none; } }

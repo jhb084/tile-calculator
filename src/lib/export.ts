@@ -2,7 +2,7 @@
 import type { BagPrices, Pattern, Quote, QuoteItem, QuoteSurface } from './calc';
 import { toB2B, toCoef } from './form';
 import type { B2BForm, CoefForm, InfoForm } from './form';
-import { PATTERN_LABEL } from './format';
+import { int, kg, m2, PATTERN_LABEL, percent, unitWon, won } from './format';
 
 /** 검증을 통과한 견적 한 건. 인쇄와 CSV가 같은 자료를 쓴다. */
 export interface QuoteDoc {
@@ -69,6 +69,37 @@ export function toCsv(doc: QuoteDoc): string {
     ['공급가액', q.supply], ['VAT', q.vat], ['합계(VAT 포함)', q.total],
   ];
   return `\uFEFF${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
+}
+
+/** 메신저에 붙여 넣을 요약 문구 */
+export function toText(doc: QuoteDoc): string {
+  const { info, items, prices, quote: q } = doc;
+  const bags = (count: number, price = 0) => `${int(count)}포${price > 0 ? ` (${won(count * price)})` : ' (단가 별도)'}`;
+  const discount = Math.round(q.subtotal) - q.discounted;
+  return [
+    '[타일 견적 추정치]',
+    ...(info.client ? [`거래처: ${info.client}`] : []),
+    ...(info.site ? [`현장: ${info.site}`] : []),
+    `견적일: ${info.date} (유효기간 ${doc.validDays}일)`,
+    '',
+    ...surfaceRows(doc).map((s) => `- ${s.name}: ${s.size}, ${m2(s.netM2)}, ${s.item}, ${PATTERN_LABEL[s.pattern]}`),
+    '',
+    ...q.lines.flatMap((l) => {
+      const { name, tile } = items.find((i) => i.id === l.id)!;
+      return [
+        `${name} ${tile.a}×${tile.b}mm: ${int(l.boxes)}박스 (${won(l.tileCost)})`,
+        `  발주 ${int(l.order)}장, 남는 타일 ${int(l.spareTiles)}장, 로스율 ${percent(l.lossRate)}, 낱장 ${unitWon(tile.unitPrice ?? 0)}`,
+      ];
+    }),
+    `압착시멘트: ${kg(q.lines.reduce((x, l) => x + l.adhesiveKg, 0))}, ${bags(q.adhesiveBags, prices.adhesiveBag)}`,
+    `줄눈제: ${kg(q.lines.reduce((x, l) => x + l.groutKg, 0))}, ${bags(q.groutBags, prices.groutBag)}`,
+    '',
+    ...(discount > 0 ? [`할인(${percent(doc.discountRate)}): -${won(discount)}`] : []),
+    `공급가액: ${won(q.supply)}`,
+    `VAT: ${won(q.vat)}`,
+    `합계(VAT 포함): ${won(q.total)}`,
+    '※ 최종 발주 전 제품 사양과 시공자 확인이 필요합니다.',
+  ].join('\n');
 }
 
 const APP = 'tile-calculator';

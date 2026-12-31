@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { DEFAULTS, quote } from './calc';
-import { fileName, fromJson, toCsv, toJson } from './export';
+import { fileName, fromJson, toCsv, toJson, toText } from './export';
 import type { QuoteDoc } from './export';
 import { defaultState } from './form';
 
@@ -19,6 +19,16 @@ test('CSV는 BOM으로 시작하고 특수 문자와 수식을 안전하게 적�
   expect(csv).toContain("'=1+1,");
   expect(csv).toContain('"욕실, ""안방"""');
   expect(csv).toContain('소계,99500\r\n할인,-9950\r\n공급가액,89550\r\nVAT,8955\r\n합계(VAT 포함),98505');
+});
+
+test('복사 문구에 수량, 할인, 합계와 추정치 안내가 들어간다', () => {
+  const text = toText(doc);
+  expect(text).toContain('[타일 견적 추정치]\n거래처: 가/나 상사\n견적일: 2026-01-02');
+  expect(text).toContain('300×300mm: 5박스 (82,500원)');
+  expect(text).toContain('압착시멘트: 16kg, 1포 (12,000원)');
+  expect(text).toContain('할인(10%): -9,950원');
+  expect(text).toContain('합계(VAT 포함): 98,505원');
+  expect(text).not.toMatch(/undefined|NaN|false/);
 });
 
 test('JSON은 내보낸 뒤 가져와도 입력값이 같다', () => {

@@ -44,7 +44,7 @@ describe('입력 검증', () => {
   });
 
   test('타일 값', () => {
-    const { tile } = defaultState().b2c;
+    const tile = defaultState().b2b.items[0];
     expect(parseTile(tile).value?.lossOverride).toBeNull();
     expect(parseTile({ ...tile, loss: '0' }).value?.lossOverride).toBe(0);
     expect(parseTile({ ...tile, perBox: '1.5' }).errors.perBox).toBe('정수로 입력해 주세요');
@@ -53,7 +53,7 @@ describe('입력 검증', () => {
   });
 
   test('부자재 단가를 비우면 0원', () => {
-    const { money } = defaultState().b2c;
+    const { money } = defaultState().b2b;
     expect(parseMoney(money).value?.prices).toEqual({ adhesiveBag: 0, groutBag: 0 });
   });
 });
@@ -62,7 +62,7 @@ describe('저장 데이터 복원', () => {
   test('손상된 값은 기본값으로 바꾼다', () => {
     // id는 매번 새로 발급하므로 비교에서 뺀다.
     const strip = (v: unknown) => JSON.parse(JSON.stringify(v, (k, x) => (k === 'id' || k === 'itemId' ? undefined : x)));
-    for (const bad of [null, 3, 'x', [], { b2c: 1, b2b: { items: 'x', surfaces: [null] }, coef: { kerf: 3 } }]) {
+    for (const bad of [null, 3, 'x', [], { mode: 'b2c', b2c: 1, b2b: { items: 'x', surfaces: [null] }, coef: { kerf: 3 } }]) {
       expect(strip(toState(bad))).toEqual(strip(defaultState()));
     }
   });
