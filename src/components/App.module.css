@@ -1,0 +1,6 @@
+.app { max-width: 1180px; margin: 0 auto; padding: 18px 16px 0; }
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.header h1 { font-size: 1.4rem; letter-spacing: -0.02em; }
+.app > main { padding-bottom: 18px; }
+@media (max-width: 860px) { .app { padding: 14px 12px 0; } .app > main { padding-bottom: 0; } }
+@media print { .app { max-width: none; padding: 0; } .header { display: none; } }

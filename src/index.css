@@ -1,0 +1,30 @@
+:root {
+  --ink: #1c2a2c;
+  --muted: #56686b;
+  --line: #cfd9d9;
+  --bg: #eef2f1;
+  --surface: #ffffff;
+  --accent: #0f5c6e;
+  --accent-soft: #e1eef0;
+  --tile: #a9cbd0;
+  --tile-cut: #e0935f;
+  --error: #b3261e;
+  --warn-bg: #fdf1e3;
+  --warn-ink: #7a4312;
+  color-scheme: light;
+  font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #e0935f; outline-offset: 2px; }
+@media print {
+  :root { background: #fff; }
+}
+@page { size: A4; margin: 14mm; }

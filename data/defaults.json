@@ -1,0 +1,16 @@
+{
+  "jointMm": 2,
+  "kerfMm": 3,
+  "spareRate": 0.03,
+  "herringboneLossRate": 0.15,
+  "vatRate": 0.1,
+  "adhesive": {
+    "bagKg": 20,
+    "kgPerM2ByMaxSideMm": [
+      { "maxSide": 300, "kgPerM2": 4 },
+      { "maxSide": 600, "kgPerM2": 5 },
+      { "maxSide": null, "kgPerM2": 7 }
+    ]
+  },
+  "grout": { "bagKg": 2, "densityKgPerL": 1.6, "wasteRate": 0.1 }
+}

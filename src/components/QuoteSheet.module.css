@@ -1,0 +1,19 @@
+.sheet { display: none; }
+@media print {
+  .sheet { display: block; font-size: 9.5pt; line-height: 1.45; color: #000; }
+  .sheet h1 { font-size: 22pt; letter-spacing: 0.5em; text-indent: 0.5em; text-align: center; margin-bottom: 8mm; }
+  .sheet h2 { font-size: 11pt; margin: 6mm 0 2mm; break-after: avoid; }
+  .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .parties div { display: grid; grid-template-columns: 24mm 1fr; padding: 1mm 0; border-bottom: 0.2mm solid #bbb; }
+  .parties dt { color: #444; }
+  .grand { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6mm; padding: 3mm 0; border-top: 0.6mm solid #000; border-bottom: 0.6mm solid #000; font-size: 13pt; font-weight: 700; }
+  .sheet table { width: 100%; border-collapse: collapse; }
+  .sheet th, .sheet td { padding: 1.5mm 1.5mm; border-bottom: 0.2mm solid #999; text-align: left; vertical-align: top; }
+  .sheet th { border-top: 0.4mm solid #000; border-bottom: 0.4mm solid #000; font-weight: 700; white-space: nowrap; }
+  .sheet .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sheet tr, .totals, .foot { break-inside: avoid; }
+  .totals { width: 80mm; margin: 5mm 0 0 auto; }
+  .totals div { display: flex; justify-content: space-between; padding: 1mm 1.5mm; }
+  .totals .last { border-top: 0.4mm solid #000; font-weight: 700; font-size: 11pt; }
+  .foot { margin-top: 7mm; font-size: 8.5pt; color: #333; }
+}
